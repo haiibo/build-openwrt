@@ -377,7 +377,7 @@ apply_custom_settings() {
     # sed -i '/CYXluq4wUazHjmCDBCqXF/d' package/lean/default-settings/files/zzz-default-settings 
     
     # 更改argon主题背景
-    cp -f $GITHUB_WORKSPACE/images/bg1.jpg feeds/luci/themes/luci-theme-argon/htdocs/luci-static/argon/img/bg1.jpg
+    cp -f $GITHUB_WORKSPACE/images/bg1.webp feeds/luci/themes/luci-theme-argon/htdocs/luci-static/argon/img/bg1.webp
 
     # 修改版本为编译日期
     orig_version=$(awk -F "'" '/DISTRIB_REVISION=/{print $2}' package/lean/default-settings/files/zzz-default-settings)
