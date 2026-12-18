@@ -229,10 +229,6 @@ clone_source_code() {
     ln -sf /workdir/openwrt $GITHUB_WORKSPACE/openwrt
     [ -d openwrt ] && cd openwrt || exit
     echo "OPENWRT_PATH=$PWD" >> $GITHUB_ENV
-
-    # 设置luci版本为18.06
-    sed -i '/luci/d' feeds.conf.default
-    sed -i '1a src-git luci https://github.com/coolsnowwolf/luci.git;master' feeds.conf.default
 }
 
 # 设置环境变量
@@ -306,33 +302,40 @@ add_custom_packages() {
     [ -d "$destination_dir" ] || mkdir -p "$destination_dir"
 
     # 基础插件
-    git_clone https://github.com/kongfl888/luci-app-adguardhome
-    clone_all lua https://github.com/sirpdboy/luci-app-ddns-go
-    clone_all v5-lua https://github.com/sbwml/luci-app-mosdns
+    git_clone https://github.com/stevenjoezhang/luci-app-adguardhome
+    clone_dir https://github.com/sirpdboy/luci-app-ddns-go ddns-go luci-app-ddns-go
+    clone_all https://github.com/sbwml/luci-app-openlist2
+    clone_all https://github.com/sbwml/luci-app-mosdns
     git_clone https://github.com/sbwml/packages_lang_golang golang
-    git_clone lede https://github.com/pymumu/luci-app-smartdns
+    git_clone https://github.com/pymumu/luci-app-smartdns
     git_clone https://github.com/pymumu/openwrt-smartdns smartdns
-    git_clone https://github.com/ximiTech/luci-app-msd_lite
-    git_clone https://github.com/ximiTech/msd_lite
     clone_all https://github.com/linkease/istore-ui
     clone_all https://github.com/linkease/istore luci
+    clone_all https://github.com/brvphoenix/luci-app-wrtbwmon
+    clone_all https://github.com/brvphoenix/wrtbwmon
 
     # 科学上网插件
-    clone_all https://github.com/fw876/helloworld
+    # clone_all https://github.com/fw876/helloworld
     clone_all https://github.com/Openwrt-Passwall/openwrt-passwall-packages
     clone_all https://github.com/Openwrt-Passwall/openwrt-passwall
     clone_all https://github.com/Openwrt-Passwall/openwrt-passwall2
     clone_dir https://github.com/vernesong/OpenClash luci-app-openclash
+    clone_all https://github.com/nikkinikki-org/OpenWrt-nikki
+    clone_all https://github.com/nikkinikki-org/OpenWrt-momo
+    clone_dir https://github.com/QiuSimons/luci-app-daed daed luci-app-daed
+    git_clone https://github.com/immortalwrt/homeproxy luci-app-homeproxy
 
     # Themes
-    git_clone 18.06 https://github.com/kiddin9/luci-theme-edge
-    git_clone 18.06 https://github.com/jerrykuku/luci-theme-argon
-    git_clone 18.06 https://github.com/jerrykuku/luci-app-argon-config
-    clone_dir https://github.com/xiaoqingfengATGH/luci-theme-infinityfreedom luci-theme-infinityfreedom-ng
-    clone_dir https://github.com/haiibo/packages luci-theme-opentomcat
+    git_clone https://github.com/kiddin9/luci-theme-edge
+    git_clone https://github.com/jerrykuku/luci-theme-argon
+    git_clone https://github.com/jerrykuku/luci-app-argon-config
+    git_clone https://github.com/eamonxg/luci-theme-aurora
+    git_clone https://github.com/eamonxg/luci-app-aurora-config
+    git_clone https://github.com/sirpdboy/luci-theme-kucat
+    git_clone https://github.com/sirpdboy/luci-app-kucat-config
 
     # 晶晨宝盒
-    clone_all lua https://github.com/ophub/luci-app-amlogic
+    clone_all https://github.com/ophub/luci-app-amlogic
     sed -i "s|firmware_repo.*|firmware_repo 'https://github.com/$GITHUB_REPOSITORY'|g" $destination_dir/luci-app-amlogic/root/etc/config/amlogic
     # sed -i "s|kernel_path.*|kernel_path 'https://github.com/ophub/kernel'|g" $destination_dir/luci-app-amlogic/root/etc/config/amlogic
     sed -i "s|ARMv8|$RELEASE_TAG|g" $destination_dir/luci-app-amlogic/root/etc/config/amlogic
@@ -380,8 +383,14 @@ apply_custom_settings() {
     cp -f $GITHUB_WORKSPACE/images/bg1.webp feeds/luci/themes/luci-theme-argon/htdocs/luci-static/argon/img/bg1.webp
 
     # 修改版本为编译日期
-    orig_version=$(awk -F "'" '/DISTRIB_REVISION=/{print $2}' package/lean/default-settings/files/zzz-default-settings)
-    sed -i "s/$orig_version/R$(date +%y.%-m.%-d)/g" package/lean/default-settings/files/zzz-default-settings
+    # orig_version=$(awk -F "'" '/DISTRIB_REVISION=/{print $2}' package/lean/default-settings/files/zzz-default-settings)
+    # sed -i "s/$orig_version/R$(date +%y.%-m.%-d)/g" package/lean/default-settings/files/zzz-default-settings
+
+    # 删除主题默认设置
+    # find $destination_dir/luci-theme-*/ -type f -name '*luci-theme-*' -exec sed -i '/set luci.main.mediaurlbase/d' {} +
+
+    # 取消对samba4的菜单调整
+    # sed -i '/samba4/s/^/#/' package/lean/default-settings/files/zzz-default-settings
 
     # 修改NAS菜单名称
     for lang in zh-cn zh_Hans; do
@@ -392,18 +401,6 @@ apply_custom_settings() {
             echo 'msgstr "网络存储"' >> "$file"
         fi
     done
-
-    # 删除主题默认设置
-    # find $destination_dir/luci-theme-*/ -type f -name '*luci-theme-*' -exec sed -i '/set luci.main.mediaurlbase/d' {} +
-
-    # 调整docker到"服务"菜单
-    # sed -i 's/"admin"/"admin", "services"/g' feeds/luci/applications/luci-app-dockerman/luasrc/controller/*.lua
-    # sed -i 's/"admin"/"admin", "services"/g; s/admin\//admin\/services\//g' feeds/luci/applications/luci-app-dockerman/luasrc/model/cbi/dockerman/*.lua
-    # sed -i 's/admin\//admin\/services\//g' feeds/luci/applications/luci-app-dockerman/luasrc/view/dockerman/*.htm
-    # sed -i 's|admin\\|admin\\/services\\|g' feeds/luci/applications/luci-app-dockerman/luasrc/view/dockerman/container.htm
-
-    # 取消对samba4的菜单调整
-    # sed -i '/samba4/s/^/#/' package/lean/default-settings/files/zzz-default-settings
 }
 
 # 更新配置文件
