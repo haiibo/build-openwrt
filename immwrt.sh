@@ -179,7 +179,6 @@ clone_all() {
 # 主流程
 main() {
     echo "$(color cp "🚀 开始运行自定义脚本")"
-    echo "========================================"
 
     # 拉取编译源码
     status_info "拉取编译源码" clone_source_code
@@ -208,11 +207,10 @@ main() {
     # 下载zsh终端工具
     status_info "下载zsh终端工具" preset_shell_tools
 
-    # 显示编译信息
+    # 当前编译信息
     show_build_info
 
     echo "$(color cp "✅ 自定义脚本运行完成")"
-    echo "========================================"
 }
 
 # 拉取编译源码
@@ -337,8 +335,7 @@ add_custom_packages() {
     # 晶晨宝盒
     clone_all https://github.com/ophub/luci-app-amlogic
     sed -i "s|firmware_repo.*|firmware_repo 'https://github.com/$GITHUB_REPOSITORY'|g" $destination_dir/luci-app-amlogic/root/etc/config/amlogic
-    # sed -i "s|kernel_path.*|kernel_path 'https://github.com/ophub/kernel'|g" $destination_dir/luci-app-amlogic/root/etc/config/amlogic
-    sed -i "s|ARMv8|$RELEASE_TAG|g" $destination_dir/luci-app-amlogic/root/etc/config/amlogic
+    sed -i "s|firmware_tag.*|firmware_tag '$RELEASE_TAG'|g" $destination_dir/luci-app-amlogic/root/etc/config/amlogic
 
     # 修复Makefile路径
     find "$destination_dir" -type f -name "Makefile" | xargs sed -i \
@@ -464,14 +461,12 @@ preset_shell_tools() {
 }
 
 show_build_info() {
-    echo -e "$(color cy "📊 当前编译信息")"
-    echo "========================================"
+    echo -e "$(color cy "⚙️ 当前编译信息")"
     echo "🔷 固件源码: $(color cc "$SOURCE_REPO")"
     echo "🔷 源码分支: $(color cc "$REPO_BRANCH")"
     echo "🔷 目标设备: $(color cc "$DEVICE_TARGET")"
     echo "🔷 内核版本: $(color cc "$KERNEL_VERSION")"
     echo "🔷 编译架构: $(color cc "$CPU_ARCH")"
-    echo "========================================"
 }
 
 main "$@"
