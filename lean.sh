@@ -386,6 +386,10 @@ apply_custom_settings() {
     # 删除主题默认设置
     # find $destination_dir/luci-theme-*/ -type f -name '*luci-theme-*' -exec sed -i '/set luci.main.mediaurlbase/d' {} +
 
+    # 设置nlbwmon独立菜单
+    sed -i 's/services\/nlbw/nlbw/g; /path/s/admin\///g' feeds/luci/applications/luci-app-nlbwmon/root/usr/share/luci/menu.d/luci-app-nlbwmon.json
+    sed -i 's/services\///g' feeds/luci/applications/luci-app-nlbwmon/htdocs/luci-static/resources/view/nlbw/config.js
+
     # 取消对samba4的菜单调整
     # sed -i '/samba4/s/^/#/' package/lean/default-settings/files/zzz-default-settings
 
