@@ -307,6 +307,8 @@ add_custom_packages() {
     clone_all https://github.com/sbwml/luci-app-openlist2
     clone_all https://github.com/sbwml/luci-app-mosdns
     git_clone https://github.com/sbwml/packages_lang_golang golang
+    git_clone https://github.com/pymumu/luci-app-smartdns
+    git_clone https://github.com/pymumu/openwrt-smartdns smartdns
     clone_all https://github.com/linkease/istore-ui
     clone_all https://github.com/linkease/istore luci
     clone_all https://github.com/brvphoenix/luci-app-wrtbwmon
@@ -320,7 +322,6 @@ add_custom_packages() {
     clone_dir https://github.com/vernesong/OpenClash luci-app-openclash
     clone_all https://github.com/nikkinikki-org/OpenWrt-nikki
     clone_all https://github.com/nikkinikki-org/OpenWrt-momo
-    clone_dir https://github.com/QiuSimons/luci-app-daed daed luci-app-daed
     git_clone https://github.com/immortalwrt/homeproxy luci-app-homeproxy
 
     # Themes
