@@ -11,6 +11,7 @@ if [[ "$REBUILD_TOOLCHAIN" = 'true' ]]; then
     fi
     echo "📦 工具链目录大小:"
     du -h --max-depth=1 staging_dir
+    mkdir -p "$GITHUB_WORKSPACE/output"
     tar -I zstdmt -cf "$GITHUB_WORKSPACE/output/$CACHE_NAME.tzst" staging_dir/host* staging_dir/tool* $ccache_dir
     echo "📁 输出目录内容:"
     ls -lh "$GITHUB_WORKSPACE/output"
@@ -21,9 +22,6 @@ if [[ "$REBUILD_TOOLCHAIN" = 'true' ]]; then
     echo "✅ 工具链打包完成"
     exit 0
 fi
-
-# 创建toolchain缓存保存目录
-[ -d "$GITHUB_WORKSPACE/output" ] || mkdir "$GITHUB_WORKSPACE/output"
 
 # 颜色输出
 color() {
@@ -263,22 +261,24 @@ set_variable_values() {
 
 # 下载部署toolchain缓存
 download_toolchain() {
-    local cache_xa cache_xc
+    local cache_file="$CACHE_NAME.tzst"
+    local cache_xa="https://github.com/$GITHUB_REPOSITORY/releases/download/toolchain-cache/$cache_file"
+    local cache_xc="https://github.com/haiibo/toolchain-cache/releases/download/toolchain-cache/$cache_file"
     if [[ "$TOOLCHAIN" = 'true' ]]; then
-        cache_xa=$(curl -fsL "https://api.github.com/repos/$GITHUB_REPOSITORY/releases" | awk -F '"' '/download_url/{print $4}' | grep "$CACHE_NAME")
-        cache_xc=$(curl -fsL "https://api.github.com/repos/haiibo/toolchain-cache/releases" | awk -F '"' '/download_url/{print $4}' | grep "$CACHE_NAME")
-        if [[ -n "$cache_xa" || -n "$cache_xc" ]]; then
-            wget -qc -t=3 "${cache_xa:-$cache_xc}"
-            if [ -e *.tzst ]; then
-                tar -I unzstd -xf *.tzst || tar -xf *.tzst
-                [ -z "$cache_xa" ] && cp *.tzst $GITHUB_WORKSPACE/output && echo "OUTPUT_RELEASE=true" >> $GITHUB_ENV
-                [ -d staging_dir ] && sed -i 's/ $(tool.*\/stamp-compile)//' Makefile
-            fi
+        if wget -q -t=3 "$cache_xa"; then
+            :
+        elif wget -q -t=3 "$cache_xc"; then
+            mkdir -p "$GITHUB_WORKSPACE/output"
+            cp "$cache_file" "$GITHUB_WORKSPACE/output/"
+            echo "OUTPUT_RELEASE=true" >> $GITHUB_ENV
         else
             echo "REBUILD_TOOLCHAIN=true" >> $GITHUB_ENV
             echo "⚠️ 未找到最新工具链"
             return 99
         fi
+        tar -I unzstd -xf "$cache_file" || tar -xf "$cache_file"
+        [ -d staging_dir ] && sed -i 's/ $(tool.*\/stamp-compile)//' Makefile
+        rm -f "$cache_file"
     else
         echo "REBUILD_TOOLCHAIN=true" >> $GITHUB_ENV
         return 99
@@ -395,7 +395,7 @@ apply_custom_settings() {
     # 修改NAS菜单名称
     for lang in zh-cn zh_Hans; do
         file="feeds/luci/applications/luci-app-samba4/po/$lang/samba4.po"
-        if [ -f "$file" ]; then
+        if [ -f "$file" ] && ! grep -q '^msgid "NAS"$' "$file"; then
             echo "" >> "$file"
             echo 'msgid "NAS"' >> "$file"
             echo 'msgstr "网络存储"' >> "$file"
