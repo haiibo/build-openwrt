@@ -293,7 +293,7 @@ update_install_feeds() {
 
 # 添加额外插件
 add_custom_packages() {
-    echo "📦 添加额外插件..."
+    echo "$(color cy "📦 添加额外插件")"
 
     # 创建插件保存目录
     destination_dir="package/A"
@@ -448,7 +448,7 @@ preset_shell_tools() {
 }
 
 show_build_info() {
-    echo -e "$(color cy "⚙️ 当前编译信息")"
+    echo "$(color cy "⚙️ 当前编译信息")"
     echo "🔷 固件源码: $(color cc "$SOURCE_REPO")"
     echo "🔷 源码分支: $(color cc "$REPO_BRANCH")"
     echo "🔷 目标设备: $(color cc "$DEVICE_TARGET")"
